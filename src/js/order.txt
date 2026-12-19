@@ -118,6 +118,7 @@ block-table.js
 block-table-sel.js
 block-columns.js
 block-toc-breadcrumb.js
+page-outline.js
 tex-mathml.js
 block-equation.js
 sync-file.js
