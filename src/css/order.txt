@@ -15,6 +15,7 @@ block-toggle-heading.css
 block-table.css
 block-columns.css
 block-toc-breadcrumb.css
+page-outline.css
 block-equation.css
 popups.css
 icon-cover.css

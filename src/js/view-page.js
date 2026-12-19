@@ -9,6 +9,7 @@ function renderPage() {
   for (const el of ui.page.children) if (!el.dataset.mo && !el.matches('.page-head, .cm-page')) el.dataset.mo = 'x:' + (el.classList[0] || el.tagName)
   if (head.hover) headHoverKeep()
   moPageAfter(ui.page, mo) // 같은 페이지면 남은 것은 미끄러지고 새것은 떠오른다
+  renderOutline() // 플로팅 목차(page-outline.js): 제목이 있는 페이지에서만 보인다
   headIconAfter(head)
 }
 // 머리 연출: 같은 페이지에서 아이콘이 새로 생기거나 바뀌면 튀어 오르고, 지우면 사본이 오그라들며 사라진다.
@@ -111,6 +112,7 @@ function renderBlocks() {
   paintBlockSel()
   hideGutter()
   moBlocksAfter(ui.blocks, mo) // 움직임: 남은 블록은 미끄러지고 새 블록은 떠오른다
+  renderOutline()
 }
 /** blocks[i, end)를 box 안에 그린다. base: 이 상자의 맨 왼쪽에 해당하는 들여쓰기(다단의 열 안에서는 0이 아니다).
  *  동기화 블록의 내용은 머리 블록과 같은 깊이로 그린다(노션처럼 둘레의 글과 줄이 맞는다. 모델에서는 머리의 자식이다). */
