@@ -154,6 +154,10 @@ function tselKeydown(e) {
     const low = k.length === 1 ? k.toLowerCase() : k
     if (low === 'c' || low === 'x' || low === 'v') return true // 기본 동작 → copy·cut·paste 이벤트
     if (low === 'a') { e.preventDefault(); tselSet(id, [0, 0], [r.nR - 1, r.nC - 1]); return true }
+    if (low === 'b') { e.preventDefault(); tselToggleFormat(r, 'b', ['strong']); return true }
+    if (low === 'i') { e.preventDefault(); tselToggleFormat(r, 'i', ['em']); return true }
+    if (low === 'u') { e.preventDefault(); tselToggleFormat(r, 'u'); return true }
+    if (e.shiftKey && (low === 's' || low === 'x')) { e.preventDefault(); tselToggleFormat(r, 's', ['del', 'strike']); return true }
     return false
   }
   if (e.altKey) return false
@@ -267,4 +271,25 @@ function tblPasteIntoCell(dt, b, key) {
   if (!grid || (grid.length === 1 && grid[0].length < 2)) return false
   tblPutGrid(b.id, +m[2], +m[3], grid)
   return true
+}
+
+// ---- 고른 칸 글자 서식(Ctrl+B · I · U, Ctrl+Shift+S) -----------------------------------------------
+// 고른 칸 전부에 서식을 켠다. 모든 칸에 이미 있으면 벗긴다(노션처럼, 실행 취소 한 번). 빈 칸은 그대로 둔다.
+function tselHasTag(html, tags) { return tags.some((t) => new RegExp('<' + t + '(\\s|>)', 'i').test(html)) }
+function tselUnwrapTags(html, tags) {
+  const el = h('div'); el.innerHTML = html
+  for (const t of tags) for (const n of [...el.querySelectorAll(t)]) n.replaceWith(...n.childNodes)
+  return el.innerHTML
+}
+function tselToggleFormat(r, main, alts = []) {
+  const tags = [main, ...alts]
+  const cells = [...tselCells(r)].filter(([y, x]) => !tblEmpty(r.b.rows[y][x]))
+  if (!cells.length) return
+  const hasAll = cells.every(([y, x]) => tselHasTag(r.b.rows[y][x], tags))
+  tblEdit(r.b.id, (t) => {
+    for (const [y, x] of cells) {
+      const html = tselHasTag(t.rows[y][x], tags) ? tselUnwrapTags(t.rows[y][x], tags) : t.rows[y][x]
+      t.rows[y][x] = hasAll ? sanitizeInline(html) : sanitizeInline('<' + tags[0] + '>' + html + '</' + tags[0] + '>')
+    }
+  })
 }
