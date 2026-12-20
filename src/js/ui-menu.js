@@ -73,14 +73,37 @@ function placePopup(el, rect) {
   popOpened(el, rect)
 }
 /** 여는 단추를 다시 눌러 닫은 것이면 null(메뉴를 열지 않는다) */
-function openMenu(rect, items, { onClose, keyboard = false, cls = '', minWidth = 0 } = {}) {
+function openMenu(rect, items, { onClose, keyboard = false, cls = '', minWidth = 0, search = '' } = {}) {
   if (popRepress(rect)) { closeMenu(); return null }
   closeMenu()
   menu = { el: h('div', { class: 'menu' + (cls ? ' ' + cls : ''), role: 'menu' }), items: [], active: 0, onClose, keyboard }
   if (minWidth) menu.el.style.minWidth = Math.round(minWidth) + 'px'
+  if (search) {
+    const input = h('input', { type: 'text', placeholder: search, spellcheck: 'false', 'aria-label': search })
+    const box = h('div', { class: 'menu-search' }, input)
+    input.addEventListener('input', () => fillMenu(menuSearchFilter(items, box, input.value)))
+    menu.searchInput = input
+    fillMenu(menuSearchFilter(items, box, ''))
+    placePopup(menu.el, rect)
+    input.focus()
+    return menu
+  }
   fillMenu(items)
   placePopup(menu.el, rect)
   return menu
+}
+/** 찾기 칸이 있는 메뉴: 항목 이름으로 걸러 낸다. 구획 이름은 바로 뒤에 맞는 항목이 있을 때만 남긴다. */
+function menuSearchFilter(items, box, q) {
+  const out = [{ control: box }]
+  const s = q.trim().toLowerCase()
+  if (!s) return [...out, ...items]
+  let sec = null
+  for (const it of items) {
+    if (it.section) { sec = it; continue }
+    const text = (typeof it.label === 'string' ? it.label : '').replace(/\s+✓$/, '').toLowerCase()
+    if (text.includes(s)) { if (sec) { out.push(sec); sec = null } out.push(it) }
+  }
+  return out
 }
 function fillMenu(items) {
   const m = menu
