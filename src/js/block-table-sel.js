@@ -128,7 +128,7 @@ function tselContextMenu(e, id, td) {
     { label: tt('칸 색'), icon: '🎨', hint: tt('글자 색 · 배경 색'), action: () => openMenu(rect, colorItems((col) => { tblEdit(id, (t) => { const bg = tblBg(t); for (const [y, x] of cells) bg[y][x] = col || '' }); keep() }), { keyboard: true }) },
     { label: tt('칸 내용 지우기'), icon: '⌫', action: () => { const q = tselRange(); if (q) tselClearCells(q); keep() } },
     { section: tt('표 옵션') }, ...tblOptionItems(id),
-  ], { keyboard: true })
+  ], { keyboard: true, search: tt('검색') })
   return true
 }
 

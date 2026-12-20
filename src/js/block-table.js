@@ -59,7 +59,7 @@ function openTblMenu(id, kind, r, c, rect) {
   const items = kind === 'row' ? [{ section: tt('{n}번째 행', { n: r + 1 }) }, ...rowItems]
     : kind === 'col' ? [{ section: tt('{n}번째 열', { n: c + 1 }) }, ...colItems]
       : [{ section: tt('칸') }, { label: tt('칸 색'), icon: '🎨', hint: tt('글자 색 · 배경 색'), action: paint(() => [[r, c]]) }, { section: tt('행') }, ...rowItems, { section: tt('열') }, ...colItems]
-  openMenu(rect, [...items, { section: tt('표 옵션') }, ...tblOptionItems(id)].filter(Boolean), { keyboard: true })
+  openMenu(rect, [...items, { section: tt('표 옵션') }, ...tblOptionItems(id)].filter(Boolean), { keyboard: true, search: tt('검색') })
 }
 function tblOptionItems(id) {
   const b = blockById(id)

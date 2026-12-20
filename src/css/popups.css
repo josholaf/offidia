@@ -26,3 +26,9 @@
 .hint-tip.pd b{display:block}
 .hint-tip .pd-text{white-space:pre-wrap;overflow-wrap:anywhere}
 @media (prefers-color-scheme:dark){.hint-tip{background:#3a3a3a;box-shadow:0 0 0 .5px rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.4)}}
+
+/* 찾기 칸이 있는 메뉴(표 오른쪽 클릭 메뉴): 항목 위에 붙어 스크롤해도 남는다 */
+.menu-search{position:sticky;top:-6px;z-index:1;padding:0 10px 6px;margin:-6px 0 0;background:var(--bg)}
+.menu-search input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:5px;background:var(--hover);outline:none;padding:0 8px;height:30px;font:inherit;font-size:13.5px;color:var(--fg)}
+.menu-search input:focus{border-color:var(--accent);background:var(--bg)}
+.menu-search input::placeholder{color:var(--faint)}
