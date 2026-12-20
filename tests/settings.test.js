@@ -1,5 +1,5 @@
 // 설정 창(이슈 #11, 노션의 설정처럼): 문서 메뉴의 "설정" · 사이드바 아래 톱니 · Ctrl+, 로 연다.
-// 왼쪽 분류(환경설정 · AI · 단축키 / 일반 / 정보 · 업데이트)와 설정 찾기, 오른쪽 줄의 조작(테마 · Mermaid · 휴지통 기한 · 문서 이름 · 자동 업데이트 확인),
+// 왼쪽 분류(환경설정 · AI · MCP · 단축키 / 일반 / 정보 · 업데이트)와 설정 찾기, 오른쪽 줄의 조작(테마 · Mermaid · 휴지통 기한 · 문서 이름 · 자동 업데이트 확인),
 // AI 프로바이더 칸(창에 바로 있고 고치면 곧바로 저장), 위에 띄우는 메뉴 · 팝오버와 Esc 의 차례, 보기 모드의 문서 설정, 좁은 창
 const H = require('./lib/harness'), { ok, eq } = H
 ;(async () => {
@@ -19,10 +19,10 @@ const H = require('./lib/harness'), { ok, eq } = H
   ok(!items.some((t) => /^(테마|단축키|언어|날짜 형식|AI 프로바이더|업데이트 확인|개인정보처리방침|Mermaid)/.test(t)), '문서 메뉴: 테마 · 언어 · AI · 업데이트 … 항목이 없다', items)
   await page.click('.menu.doc-menu .item:has-text("설정")'); await page.waitForSelector('.modal.st')
   ok(await ev(() => !document.querySelector('.menu')), '설정 창을 열면 메뉴는 닫힌다')
-  eq('분류 목록', await navItems(), ['#이 브라우저', '환경설정', 'AI', '단축키', '#이 문서', '일반', '#offidia', '정보 · 업데이트'])
+  eq('분류 목록', await navItems(), ['#이 브라우저', '환경설정', 'AI', 'MCP', '단축키', '#이 문서', '일반', '플러그인', '#offidia', '정보 · 업데이트'])
   eq('처음은 환경설정', await title(), '환경설정')
   ok(await ev(() => document.activeElement === document.querySelector('.st-search')), '찾기 칸에 초점')
-  eq('환경설정 줄(한국어는 날짜 형식이 하나뿐이라 없다)', await rows(), ['theme', 'lang', 'mermaid'])
+  eq('환경설정 줄(한국어는 날짜 형식이 하나뿐이라 없다)', await rows(), ['theme', 'lang', 'week', 'mermaid'])
 
   // ---- 테마: 고르기 칸 → 앱 메뉴 → 다크 ----
   await page.click('.st-row[data-key="theme"] select'); await page.waitForSelector('.menu.menu-sel')
@@ -44,9 +44,9 @@ const H = require('./lib/harness'), { ok, eq } = H
 
   // ---- 설정 찾기: 분류 · 구획 이름도 본다 ----
   await page.fill('.st-search', '시간'); await w()
-  eq('찾기 "시간": 언어와 시간 구획의 줄 + 설명에 든 줄', [await title(), await rows()], ['찾은 설정', ['lang', 'auto']])
+  eq('찾기 "시간": 언어와 시간 구획의 줄 + 설명에 든 줄', [await title(), await rows()], ['찾은 설정', ['lang', 'week', 'auto']])
   await page.fill('.st-search', '언어와 시간'); await w()
-  eq('찾기: 낱말을 모두 담은 줄만', await rows(), ['lang'])
+  eq('찾기: 낱말을 모두 담은 줄만', await rows(), ['lang', 'week'])
   await page.fill('.st-search', '업데이트'); await w()
   eq('찾기 "업데이트": 정보 · 업데이트의 줄', await rows(), ['version', 'auto', 'releases', 'source', 'privacy'])
   await page.fill('.st-search', '굵게'); await w()
