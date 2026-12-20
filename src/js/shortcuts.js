@@ -45,7 +45,7 @@ function globalShortcut(e) {
   }
   return false
 }
-/** Ctrl+Alt+E: 상단 "✏️ 편집" / "완료" 단추와 같다(보기 → 편집은 연결 · 권한도 묻고, 편집 → 보기는 남은 변경을 저장한다).
+/** Ctrl+Alt+E: 상단 "편집" / "완료" 단추와 같다(보기 → 편집은 연결 · 권한도 묻고, 편집 → 보기는 남은 변경을 저장한다).
  *  단추를 누를 때처럼 포커스를 먼저 놓는다: 조합 중인 글자가 확정되고, 열린 칸 · 문서 이름 바꾸기가 blur로 마무리된다. */
 function toggleEditMode() {
   const a = document.activeElement

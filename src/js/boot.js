@@ -18,7 +18,7 @@ async function resumeConnection(wantEdit, drafted = false) {
   const ok = !!re && (await adopt(re, false, false, true))
   if (wantEdit) {
     if (ok || !hasFsa) setMode('edit')
-    else toast(tt('편집을 이어가려면 ✏️ 편집을 누르세요'), 4000)
+    else toast(tt('편집을 이어가려면 편집을 누르세요'), 4000)
   }
 }
 function boot(mobile, opened = null) {

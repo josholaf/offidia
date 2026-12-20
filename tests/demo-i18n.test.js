@@ -208,7 +208,7 @@ withDoc('demo-edited.html', DOC.replace('단순한 것이 오래 간다.', '단�
     {
       const T = await open('demo.html', 'ko-KR', () => localStorage.setItem('offidia:lang', '"en"'))
       eq('저장한 언어 설정(영어)을 따른다', await T.ev('[S.doc.title, S.doc.pages[0].title]'), ['offidia demo', 'Getting started'])
-      // 기억한 파일 핸들로 다시 잇기(부팅 · ✏️ 편집): file:// 의 저장소는 모든 HTML이 함께 쓰므로 같은 이름 · 같은 docId의
+      // 기억한 파일 핸들로 다시 잇기(부팅 · 편집): file:// 의 저장소는 모든 HTML이 함께 쓰므로 같은 이름 · 같은 docId의
       // 다른 폴더 파일(예전에 저장한 한국어 데모)이 기억돼 있을 수 있다 → 그 파일은 잇지 않고, 이 파일일 때만 잇는다
       const resume = await T.ev(`(async () => {
         window.__fake = (block) => ({ kind: 'file', name: FILE_NAME, queryPermission: async () => 'granted',

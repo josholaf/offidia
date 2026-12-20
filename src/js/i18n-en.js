@@ -198,7 +198,7 @@ I18N.en = {
   '문서 아이콘 추가': 'Add workspace icon',
   '문서 아이콘': 'Workspace icon',
   '완료': 'Done',
-  '✏️ 편집': '✏️ Edit',
+  '편집': 'Edit',
   '보기 모드로 (편집 내용은 이미 저장 중)': 'Switch to view mode (edits are already being saved)',
   '편집 모드 — 이 파일에 실시간 저장': 'Edit mode — saves to this file in real time',
   '{from}에서 이어 온 문서입니다. 버리고 이 HTML 파일의 문서로 돌아갑니다': 'This document was carried over from {from}. Discard it and go back to this HTML file’s document',
@@ -3039,7 +3039,7 @@ I18N.en = {
   '이 파일에 든 내용으로 편집합니다. 클라우드에 저장한 최신 변경은 들어 있지 않을 수 있습니다. 변경은 이 브라우저에 임시로 보관되니 Ctrl+S로 저장하세요.': 'Editing the content stored in this file. It may not include the latest changes saved to the cloud. Changes are kept in this browser for now; press Ctrl+S to save them.',
   '이 파일은 {target}에 이어져 있습니다. 편집 내용은 클라우드에만 저장되므로 지금 보이는 내용은 최신이 아닐 수 있습니다. 연결하면 최신 내용으로 바뀝니다.': 'This file is linked to {target}. Edits are saved only to the cloud, so what you see now may be out of date. Connecting loads the latest content.',
   '다음부터 묻지 않고 연결': 'Connect without asking next time',
-  '클라우드에 연결하지 않고 이 파일에 든 내용을 보여 줍니다(최신이 아닐 수 있습니다). ✏️ 편집을 누르면 연결할지 고를 수 있습니다.': 'Showing the content stored in this file without connecting to the cloud (it may be out of date). Press ✏️ Edit to choose whether to connect.',
+  '클라우드에 연결하지 않고 이 파일에 든 내용을 보여 줍니다(최신이 아닐 수 있습니다). 편집을 누르면 연결할지 고를 수 있습니다.': 'Showing the content stored in this file without connecting to the cloud (it may be out of date). Press Edit to choose whether to connect.',
   '최신 내용 내려받기 · {size}': 'Downloading latest content · {size}',
   '최신 내용 내려받기': 'Downloading latest content',
   '새 파일로 올리기 · {size}': 'Uploading as a new file · {size}',
@@ -3851,6 +3851,6 @@ I18N.en = {
   '잠긴 페이지입니다. 이미지를 넣으려면 잠금을 해제하세요': 'This page is locked. Unlock it to add images',
 
   // boot.js
-  '편집을 이어가려면 ✏️ 편집을 누르세요': 'Click ✏️ Edit to keep editing',
+  '편집을 이어가려면 편집을 누르세요': 'Click Edit to keep editing',
   '이 파일의 문서 블록(#{id})을 읽을 수 없어 시작 문서를 보여 줍니다. 텍스트 편집기로 JSON을 확인하세요. 이 상태에서는 파일에 연결해도 덮어쓰지 않습니다.': 'Can’t read this file’s document block (#{id}), so a starter document is shown. Check the JSON in a text editor. While in this state, connecting to the file won’t overwrite it.',
 }

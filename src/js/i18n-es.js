@@ -199,7 +199,7 @@ I18N.es = {
   '문서 아이콘 추가': 'Añadir icono del espacio de trabajo',
   '문서 아이콘': 'Icono del espacio de trabajo',
   '완료': 'Listo',
-  '✏️ 편집': '✏️ Editar',
+  '편집': 'Editar',
   '보기 모드로 (편집 내용은 이미 저장 중)': 'Cambiar a modo de lectura (los cambios ya se están guardando)',
   '편집 모드 — 이 파일에 실시간 저장': 'Modo de edición: guarda en este archivo en tiempo real',
   '{from}에서 이어 온 문서입니다. 버리고 이 HTML 파일의 문서로 돌아갑니다': 'Este documento se trajo desde {from}. Descártalo y vuelve al documento de este archivo HTML',
@@ -3040,7 +3040,7 @@ I18N.es = {
   '이 파일에 든 내용으로 편집합니다. 클라우드에 저장한 최신 변경은 들어 있지 않을 수 있습니다. 변경은 이 브라우저에 임시로 보관되니 Ctrl+S로 저장하세요.': 'Estás editando el contenido guardado en este archivo. Puede que no incluya los últimos cambios guardados en la nube. Por ahora, los cambios se guardan en este navegador; pulsa Ctrl+S para guardarlos.',
   '이 파일은 {target}에 이어져 있습니다. 편집 내용은 클라우드에만 저장되므로 지금 보이는 내용은 최신이 아닐 수 있습니다. 연결하면 최신 내용으로 바뀝니다.': 'Este archivo está vinculado a {target}. Los cambios se guardan solo en la nube, así que lo que ves ahora puede estar desactualizado. Al conectar se carga el contenido más reciente.',
   '다음부터 묻지 않고 연결': 'Conectar sin preguntar la próxima vez',
-  '클라우드에 연결하지 않고 이 파일에 든 내용을 보여 줍니다(최신이 아닐 수 있습니다). ✏️ 편집을 누르면 연결할지 고를 수 있습니다.': 'Se muestra el contenido guardado en este archivo sin conectar a la nube (puede estar desactualizado). Pulsa ✏️ Editar para elegir si conectar.',
+  '클라우드에 연결하지 않고 이 파일에 든 내용을 보여 줍니다(최신이 아닐 수 있습니다). 편집을 누르면 연결할지 고를 수 있습니다.': 'Se muestra el contenido guardado en este archivo sin conectar a la nube (puede estar desactualizado). Pulsa Editar para elegir si conectar.',
   '최신 내용 내려받기 · {size}': 'Descargando el contenido más reciente · {size}',
   '최신 내용 내려받기': 'Descargando el contenido más reciente',
   '새 파일로 올리기 · {size}': 'Subiendo como archivo nuevo · {size}',
@@ -3852,6 +3852,6 @@ I18N.es = {
   '잠긴 페이지입니다. 이미지를 넣으려면 잠금을 해제하세요': 'Esta página está bloqueada. Desbloquéala para añadir imágenes',
 
   // boot.js
-  '편집을 이어가려면 ✏️ 편집을 누르세요': 'Haz clic en ✏️ Editar para seguir editando',
+  '편집을 이어가려면 편집을 누르세요': 'Haz clic en Editar para seguir editando',
   '이 파일의 문서 블록(#{id})을 읽을 수 없어 시작 문서를 보여 줍니다. 텍스트 편집기로 JSON을 확인하세요. 이 상태에서는 파일에 연결해도 덮어쓰지 않습니다.': 'No se puede leer el bloque del documento de este archivo (#{id}), así que se muestra un documento inicial. Revisa el JSON en un editor de texto. En este estado, conectar al archivo no lo sobrescribirá.',
 }

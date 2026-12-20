@@ -196,7 +196,7 @@ I18N.fr = {
   '문서 아이콘 추가': "Ajouter une icône d'espace de travail",
   '문서 아이콘': "Icône de l'espace de travail",
   '완료': 'Terminé',
-  '✏️ 편집': '✏️ Modifier',
+  '편집': 'Modifier',
   '보기 모드로 (편집 내용은 이미 저장 중)': 'Passer en mode lecture (les modifications sont déjà enregistrées)',
   '편집 모드 — 이 파일에 실시간 저장': 'Mode édition — enregistre dans ce fichier en temps réel',
   '{from}에서 이어 온 문서입니다. 버리고 이 HTML 파일의 문서로 돌아갑니다': "Ce document a été repris depuis {from}. L'abandonner et revenir au document de ce fichier HTML",
@@ -3037,7 +3037,7 @@ I18N.fr = {
   '이 파일에 든 내용으로 편집합니다. 클라우드에 저장한 최신 변경은 들어 있지 않을 수 있습니다. 변경은 이 브라우저에 임시로 보관되니 Ctrl+S로 저장하세요.': "Modification du contenu stocké dans ce fichier. Il peut ne pas inclure les dernières modifications enregistrées dans le cloud. Les modifications sont conservées pour l'instant dans ce navigateur ; appuyez sur Ctrl+S pour les enregistrer.",
   '이 파일은 {target}에 이어져 있습니다. 편집 내용은 클라우드에만 저장되므로 지금 보이는 내용은 최신이 아닐 수 있습니다. 연결하면 최신 내용으로 바뀝니다.': 'Ce fichier est lié à {target}. Les modifications ne sont enregistrées que dans le cloud, ce que vous voyez maintenant peut donc être obsolète. La connexion charge le dernier contenu.',
   '다음부터 묻지 않고 연결': 'Se connecter sans demander la prochaine fois',
-  '클라우드에 연결하지 않고 이 파일에 든 내용을 보여 줍니다(최신이 아닐 수 있습니다). ✏️ 편집을 누르면 연결할지 고를 수 있습니다.': 'Affichage du contenu stocké dans ce fichier sans connexion au cloud (il peut être obsolète). Appuyez sur ✏️ Modifier pour choisir de vous connecter ou non.',
+  '클라우드에 연결하지 않고 이 파일에 든 내용을 보여 줍니다(최신이 아닐 수 있습니다). 편집을 누르면 연결할지 고를 수 있습니다.': 'Affichage du contenu stocké dans ce fichier sans connexion au cloud (il peut être obsolète). Appuyez sur Modifier pour choisir de vous connecter ou non.',
   '최신 내용 내려받기 · {size}': 'Téléchargement du dernier contenu · {size}',
   '최신 내용 내려받기': 'Téléchargement du dernier contenu',
   '새 파일로 올리기 · {size}': 'Envoi comme nouveau fichier · {size}',
@@ -3849,6 +3849,6 @@ I18N.fr = {
   '잠긴 페이지입니다. 이미지를 넣으려면 잠금을 해제하세요': 'Cette page est verrouillée. Déverrouillez-la pour ajouter des images',
 
   // boot.js
-  '편집을 이어가려면 ✏️ 편집을 누르세요': 'Cliquez sur ✏️ Modifier pour continuer à modifier',
+  '편집을 이어가려면 편집을 누르세요': 'Cliquez sur Modifier pour continuer à modifier',
   '이 파일의 문서 블록(#{id})을 읽을 수 없어 시작 문서를 보여 줍니다. 텍스트 편집기로 JSON을 확인하세요. 이 상태에서는 파일에 연결해도 덮어쓰지 않습니다.': "Impossible de lire le bloc du document de ce fichier (#{id}), un document de départ est donc affiché. Vérifiez le JSON dans un éditeur de texte. Dans cet état, la connexion au fichier ne l'écrasera pas.",
 }

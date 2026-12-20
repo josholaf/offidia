@@ -1,0 +1,22 @@
+{
+  "name": "offidia-desktop",
+  "private": true,
+  "version": "1.4.303",
+  "type": "module",
+  "description": "Offidia as a Windows desktop app (Tauri 2 + WebView2). The editor itself lives in ../src; this package only builds the .exe wrapper.",
+  "scripts": {
+    "build-frontend": "node build-desktop.mjs",
+    "icons": "node make-icons.mjs",
+    "serve": "node serve.mjs",
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@tauri-apps/cli": "^2"
+  }
+}

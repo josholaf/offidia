@@ -37,7 +37,7 @@ no server, no install, no account, no subscription.
 
 - **One file is the whole app.** `offidia.html` holds the editor and your document. Copy it, mail it,
   keep it on a USB stick or in git. Whoever opens it gets both the notes and the app that edits them.
-- **It saves into itself.** In Chrome or Edge, press **✏️ Edit** and pick the same file once.
+- **It saves into itself.** In Chrome or Edge, press **Edit** and pick the same file once.
   From then on every change is written back into the file as you type. Only the document block is
   rewritten; the app code stays byte-for-byte the same.
 - **The document is plain JSON.** It sits in a `<script type="application/offidia+json">` block, so a text
@@ -285,7 +285,7 @@ The plugin API is in [docs/plugins.md](docs/plugins.md); example plugins are in
 1. Download `offidia.html` from the [latest release](https://github.com/cr545l/offidia/releases/latest),
    or build it yourself: clone this repository and run `node tools/build.mjs` (Node.js only, no packages).
 2. Open it in **Chrome** or **Edge**.
-3. Click **✏️ Edit** in the top-right corner and choose the same `offidia.html` file to allow writing to it.
+3. Click **Edit** in the top-right corner and choose the same `offidia.html` file to allow writing to it.
    Your changes are now saved into the file as you type. Next time you open it, the browser only asks to confirm the permission.
 
 Firefox and Safari do not have the File System Access API, so they cannot write back into the file.
@@ -312,6 +312,24 @@ Install offidia from [Google Play](https://play.google.com/store/apps/details?id
 it can also open an offidia file or connect one on a WebDAV server. For a device without Google Play, each release also
 carries the app as `offidia.apk` ([download the latest](https://github.com/cr545l/offidia/releases/latest/download/offidia.apk)).
 
+### Windows desktop app (.exe)
+
+On Windows you can also run Offidia as a native app instead of a browser page. Build it from this
+repository (Node.js 20+ and Rust stable required):
+
+```powershell
+git clone https://github.com/josholaf/offidia.git
+cd offidia\desktop
+npm install
+npm run build
+```
+
+This produces an NSIS installer and a portable `offidia.exe` under `src-tauri\target\release\`.
+The desktop app uses the README logo (`docs/media/logo.svg`) as its window and taskbar icon,
+auto-saves your document in the app data folder as you type, and can open an existing
+`offidia.html` file and keep writing back to it. See [desktop/README.md](desktop/README.md) for
+storage locations and limitations.
+
 ## Updating
 
 When a newer release is out, a **New version 1.5.0** badge appears in the top bar.
@@ -322,7 +340,7 @@ Click it to read the release notes, then press **Apply** to update the file in p
   document into it, writes the result back into the same file and reopens it. Only the app part changes;
   your notes come along as they are, including edits that were not saved yet.
 - If the page is not connected yet, the browser first asks for write access to the file, the same way
-  **✏️ Edit** does.
+  **Edit** does.
 - If the page is connected to Dropbox or Google Drive, **Apply** asks you to pick the HTML file you opened and updates
   it there; the cloud connection stays. Opened from a web address, **Apply** updates an offidia file you pick.
 - If the page was opened from a WebDAV server and is connected to it, the new version is written back to the same

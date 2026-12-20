@@ -439,7 +439,7 @@ function fakeGoogle() {
   ok(!!(await ls('offidia:cloud-link:' + homeId)), 'menu connect stop: link kept')
   D.delay = 0
 
-  // ---- 이어 둔 파일이 있어도 ✏️ 편집은 묻지 않고 잇지 않는다: 연결 안내에서 고른다(다른 문서를 가져오려고 편집을 켰을 수 있다) ----
+  // ---- 이어 둔 파일이 있어도 편집은 묻지 않고 잇지 않는다: 연결 안내에서 고른다(다른 문서를 가져오려고 편집을 켰을 수 있다) ----
   m0 = metaCalls()
   await page.click('.mode-btn')
   await page.waitForSelector('.modal.sc-modal .sc-cloud')

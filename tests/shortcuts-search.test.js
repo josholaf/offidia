@@ -254,7 +254,7 @@ const errs = []
   await page.waitForFunction(() => offidia.status().mode === 'view')
   ok((await blocks())[0].html === html0 + ' 모드' && !(await blocks())[0].html.includes('<code>'), 'Ctrl+Alt+E from a text block: view mode, typed text kept, no inline code', (await blocks())[0].html.slice(-40))
   ok(await ev(() => !document.body.classList.contains('editing') && !document.activeElement?.closest('[data-edit]')), 'view mode: body not editing, focus left the block')
-  ok((await modeBtn()).text === '✏️ 편집' && (await modeBtn()).title.endsWith(' · Ctrl+Alt+E'), 'mode button: Edit label, tooltip shows Ctrl+Alt+E (view)', await modeBtn())
+  ok((await modeBtn()).text === '편집' && (await modeBtn()).title.endsWith(' · Ctrl+Alt+E'), 'mode button: Edit label, tooltip shows Ctrl+Alt+E (view)', await modeBtn())
   await ev(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'e', code: 'KeyE', ctrlKey: true, altKey: true, repeat: true, bubbles: true, cancelable: true })))
   await page.waitForTimeout(100)
   eq('Ctrl+Alt+E auto-repeat does not toggle', await mode(), 'view')

@@ -231,7 +231,7 @@ const widthAnims = (ev, sel) => ev((s) => Array.from(document.querySelectorAll(s
   // --- 편집 단추: 이름이 바뀌면 글자 하나씩
   await page.click('.mode-btn')
   const lb = await ev(() => ({ text: document.querySelector('.mode-btn').textContent, chars: document.querySelectorAll('.mode-btn .mo-ch').length }))
-  ok(lb.text === '✏️ 편집' && lb.chars === 4, '단추 이름: 글자 하나씩(이모지는 한 글자로)', lb)
+  ok(lb.text === '편집' && lb.chars === 2, '단추 이름: 글자 하나씩', lb)
   await page.evaluate(() => window.offidia.setMode('edit'))
   await sleep(300)
   await page.keyboard.press('Control+j')

@@ -1,0 +1,23 @@
+[package]
+name = "offidia"
+version = "1.4.303"
+description = "Offidia — a complete note-taking app in a single HTML file, as a Windows desktop app"
+authors = ["josholaf"]
+edition = "2021"
+
+[lib]
+name = "offidia_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
