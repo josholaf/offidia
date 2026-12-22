@@ -67,6 +67,7 @@ jobs:
         run: |
           if [ -n "$OFFIDIA_GDRIVE_CLIENT_ID" ] && [ -n "$OFFIDIA_GDRIVE_CLIENT_SECRET" ] && [ -n "$OFFIDIA_GDRIVE_REFRESH" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           if [ "$FORK_PR" = "true" ]; then echo "::notice::Pull request from a fork: no secrets, Google Drive live test skipped"; echo "run=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$GITHUB_REPOSITORY" != "cr545l/offidia" ]; then echo "::notice::Fork without the OFFIDIA_GDRIVE_* secrets: Google Drive live test skipped"; echo "run=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           echo "::error::OFFIDIA_GDRIVE_CLIENT_ID / OFFIDIA_GDRIVE_CLIENT_SECRET / OFFIDIA_GDRIVE_REFRESH secrets are missing"; exit 1
       - uses: actions/checkout@v7
         if: steps.keys.outputs.run == 'true'
