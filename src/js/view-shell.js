@@ -52,12 +52,14 @@ function buildShell() {
       ui.crumbs,
       (ui.updBadge = h('button', { class: 'upd-badge', type: 'button', hidden: true, onclick: () => openUpdateDialog() })), // 새 버전 알림(app-update.js)
       ui.status,
+      (ui.shareBtn = h('button', { class: 'share-btn', type: 'button', 'aria-haspopup': 'dialog', onclick: (e) => openShare(e.currentTarget) })), // 공유(share.js)
       (ui.plgBar = h('span', { class: 'plg-bar', hidden: true })), // 플러그인 명령 단추(plugins-ui.js)
       ui.favBtn,
       h('button', { class: 'tb-btn', title: tt('더 보기'), onclick: (e) => openMoreMenu(e.currentTarget) }, svgIcon('ellipsis')),
       ui.discardBtn,
       ui.modeBtn),
     ui.banner, ui.scroller)
+  shareBtnPaint()
   applyViewerZoom()
   $('#app').append(ui.sidebar, ui.main)
   ui.banner.after((ui.remindBanner = h('div', { class: 'banner remind-banner', hidden: true })))
@@ -87,7 +89,7 @@ function openSideNewMenu(anchor) {
   openMenu(anchor.getBoundingClientRect(), [
     { label: tt('새 페이지'), icon: 'file-text', hint: shortcutLabel('Ctrl+Alt+N'), action: () => create(() => addPage(null)) },
     { label: tt('새 채팅'), icon: 'message-square', action: () => { if (sideNarrow()) setSideHidden(true); aiChatOpen(); aiStartChat() } },
-    { label: tt('새 데이터베이스'), icon: 'table', action: () => create(addRootDatabase) },
+    { label: tt('새 데이터베이스'), icon: 'table', action: () => create(openNewDbDialog) }, // 빈 DB · 기존 데이터 소스 · 템플릿(db-new-dialog.js)
     ...plgNewPageItems(create), // 플러그인 페이지 종류(plugins-ui.js)
   ], { keyboard: true, cls: 'side-new-menu' })
 }

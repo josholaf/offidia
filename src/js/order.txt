@@ -23,6 +23,7 @@ twemoji.js
 icon-pack-data.js
 page-icons.js
 core-fileformat.js
+doc-crypt.js
 core-sanitize.js
 core-model.js
 text-dir.js
@@ -30,6 +31,7 @@ page-tags.js
 block-registry.js
 core-state.js
 people.js
+people-me.js
 page-title.js
 core-caret.js
 view-shell.js
@@ -87,6 +89,7 @@ db-files-button.js
 db-button-steps.js
 db-formula.js
 db-values.js
+db-date-units.js
 db-filter-sort.js
 db-group.js
 db-calc.js
@@ -114,9 +117,12 @@ db-cellsel.js
 db-peek.js
 db-linked.js
 db-row-templates.js
+template-dyn-dates.js
+db-template-repeat.js
 db-automations.js
 db-csv-merge.js
 db-create.js
+db-new-dialog.js
 ai-agent-db.js
 ai-agent-more.js
 code-highlight.js
@@ -126,6 +132,7 @@ mention-page.js
 link-hover.js
 mention-date.js
 backlinks.js
+block-refs.js
 block-extra-common.js
 block-table.js
 block-table-sel.js
@@ -144,8 +151,12 @@ cloud-dropbox.js
 cloud-gdrive.js
 cloud-ui.js
 cloud-mirror.js
+qr-code.js
+sync-p2p.js
+share.js
 app-update.js
 ui-dialog.js
+commands.js
 search.js
 library.js
 tasks.js

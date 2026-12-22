@@ -58,6 +58,10 @@ mentions.css
 links.css
 people.css
 backlinks.css
+block-refs.css
+doc-crypt.css
+sync-p2p.css
+share.css
 comments.css
 icons.css
 datetime.css

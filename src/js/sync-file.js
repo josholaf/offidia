@@ -49,20 +49,27 @@ const byKind = (hd, cloud, dav, disk) => (hd.cloud ? cloud : hd.dav ? dav : disk
  */
 function syncingNow() {
   if (F.handle && F.error && F.writing && F.prog && F.prog.shown) return { label: handleLabel(F.handle), prog: F.prog }
-  if (bannerKind() === 'cloud-busy' && !(F.handle && F.handle.cloud)) return { label: cloudBusyTarget, prog: F.join }
+  if (bannerKind() === 'cloud-busy' && !(F.handle && F.handle.cloud)) return { label: cloudBusyTarget, prog: cloudBusyProg || F.join }
   if (F.join && F.join.shown) return { label: F.join.label, prog: F.join }
   return null
 }
 function renderStatus() {
   if (!ui.status) return
   let cls = '', text
-  const sync = syncingNow()
+  // 진행은 모두 여기(상단 바) 한 곳에 보인다: 동기화 → 오래 걸리는 일(busyJob — 앱 업데이트 · 담기 · 로그인 · 플러그인) → 저장 · 내려받기 순
+  const sync = syncingNow(), job = sync ? null : busyNow()
   if (sync) { cls = 'busy'; const b = sync.prog ? sync.prog.brief() : ''; text = tt('동기화 중…') + (b ? ' ' + b : '') }
+  else if (job) { cls = 'busy'; const b = job.brief(); text = job.text + (b ? ' ' + b : '') }
   else if (!F.handle && window.offidiaMobile) {
     const linked = window.offidiaMobile.storageStatus()
     cls = dirty() || linked === 'pending' ? 'busy' : 'ok'
     text = dirty() ? tt('저장 중…') : linked === 'pending'
       ? tt('기기에 저장됨 · 동기화 대기') : tt('저장됨')
+  } else if (!F.handle && P2P.code) { // 기기 간 동기화 방: 파일 대신 방의 기기들과 맞춘다(sync-p2p.js). 이어진 기기가 없을 때만 저장 안 된 변경을 알린다
+    const n = p2pReadyPeers().length
+    text = n ? tt('함께 편집 중') : tt('다른 기기를 기다리는 중…')
+    if (n) cls = 'ok'
+    else if (dirty()) { cls = 'warn'; text += ' · ' + tt('저장 안 된 변경 (Ctrl+S)') }
   } else if (!F.handle) {
     text = DAV.state === 'yes' ? tt('서버에 연결 안 됨') : hasFsa ? tt('파일에 연결 안 됨') : tt('연결 안 됨')
     if (dirty()) { cls = 'warn'; text += ' · ' + tt('저장 안 된 변경 (Ctrl+S)') }
@@ -76,30 +83,34 @@ function renderStatus() {
   else if (F.writing || dirty()) { cls = 'busy'; text = (F.writing && F.prog && F.prog.text()) || tt('저장 중…') }
   else { cls = 'ok'; text = F.savedAt ? tt('저장됨 {time}', { time: F.savedAt.toLocaleTimeString(UI_DATE_LOCALE) }) : tt('저장됨') }
   // 오래 걸리는 저장 · 내려받기: 비율의 막대와 툴팁의 보낸(받은) 양 · 속도(sync-progress.js)
-  const busy = cls !== 'busy' ? null : sync ? sync.prog : F.writing ? F.prog : F.load
+  const busy = cls !== 'busy' ? null : sync ? sync.prog : job || (F.writing ? F.prog : F.load)
   const prog = busy && busy.shown ? busy : null, frac = prog ? prog.frac() : -1
-  // 동기화 중에는 보기 모드에서도 보인다(오른쪽 위에서 진행을 볼 수 있게 — syncing이 edit-only를 이긴다)
-  ui.status.className = 'status edit-only ' + cls + (sync ? ' syncing' : '')
+  // 동기화 중 · 작업 중에는 보기 모드에서도 보인다(오른쪽 위에서 진행을 볼 수 있게 — syncing · working이 edit-only를 이긴다)
+  ui.status.className = 'status edit-only ' + cls + (sync ? ' syncing' : job ? ' working' : '')
   // 클라우드 · WebDAV 주소: 이 HTML 파일에도 함께 저장하는지(cloud-mirror.js), 켜 두었는데 멈췄는지, 저장하지 않는지를 밝힌다
   ui.status.title = (sync ? tt('{target}과(와) 동기화하는 중입니다', { target: sync.label })
+    : job ? job.text
     : F.handle ? (mirrorRemote() && !window.offidiaMobile ? (mirrorOk() ? tt('편집 내용이 {name}과(와) 이 HTML 파일에 실시간으로 저장됩니다.', { name: handleLabel(F.handle) })
     : mirrorLinked() ? tt('편집 내용이 {name}에 실시간으로 저장됩니다. 이 HTML 파일에는 지금 저장하지 못하고 있습니다. 상태 표시를 눌러 다시 시작하세요.', { name: handleLabel(F.handle) })
       : tt('편집 내용이 {name}에 실시간으로 저장됩니다. 이 HTML 파일에는 저장되지 않습니다.', { name: handleLabel(F.handle) }))
     : tt('편집 내용이 {name}에 실시간으로 저장됩니다', { name: handleLabel(F.handle) }))
     : window.offidiaMobile ? tt('문서 설정')
+    : P2P.code ? tt('방의 기기들과 편집 내용을 실시간으로 맞춥니다. 이 기기에도 저장하려면 눌러서 연결하세요.')
     : DAV.state === 'yes' ? tt('눌러서 이 페이지를 내준 서버나 클라우드에 연결') : hasFsa ? tt('눌러서 이 HTML 파일이나 클라우드에 연결') : tt('눌러서 클라우드(Dropbox · Google Drive)에 연결'))
     + (prog && prog.detail() ? '\n' + prog.detail() : '')
-  ui.status.style.cursor = 'pointer'
+  ui.status.style.cursor = job && !job.click ? '' : 'pointer'
   if (F.handle) ui.status.setAttribute('aria-haspopup', 'menu')
   else ui.status.removeAttribute('aria-haspopup')
-  const pct = Math.floor(frac * 100), where = sync ? sync.label : F.handle ? handleLabel(F.handle) + mirrorStatusTag() : ''
-  ui.status.replaceChildren(...[h('span', { class: 'dot' }), h('span', null, text),
-    frac >= 0 && h('span', { class: 'sbar', role: 'progressbar', 'aria-label': sync ? tt('동기화 중…') : tt('저장 중…'), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct) },
+  const pct = Math.floor(frac * 100), where = sync ? sync.label : job ? job.where : F.handle ? handleLabel(F.handle) + mirrorStatusTag() : ''
+  ui.status.replaceChildren(...[h('span', { class: 'dot' }), encOn() && h('span', { class: 'st-lock', title: tt('암호로 잠근 문서') }, svgIcon('lock')), h('span', null, text),
+    frac >= 0 && h('span', { class: 'sbar', role: 'progressbar', 'aria-label': sync ? tt('동기화 중…') : job ? job.text : tt('저장 중…'), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct) },
       h('i', { style: 'width:' + pct + '%' })),
     where && h('span', { style: 'color:var(--faint)' }, '· ' + where)].filter(Boolean))
 }
 function onStatusClick() {
   if (!F.handle && syncingNow()) return // 잇는 중이다: 멈추려면 위쪽 띠의 [중단]
+  const job = !syncingNow() && busyNow()
+  if (job) { if (job.click) job.click(); return } // 진행을 보이는 동안(busyJob): 그 작업이 정한 일만
   if (F.handle && docTooBigErr(F.error)) { void splitFlow(); return } // 크기 때문에 저장하지 못했다: 나누기(doc-split.js)
   if (F.handle) { openConnMenu(); return }
   if (window.offidiaMobile) { openDocumentMenu(ui.status); return }
@@ -218,7 +229,7 @@ async function writeNow() {
 
 // ---- 외부 변경 감지 -------------------------------------------------------------
 async function diskChanged(handle, file) {
-  const r = await readDocFile(file) // 큰 파일은 조각으로 읽는다
+  const r = await readDocFile(file, { adopt: true }) // 큰 파일은 조각으로 읽는다. 잠긴 파일은 풀어서(doc-crypt.js)
   if (F.handle !== handle) return
   if (r.body !== null && normBlock(r.body) === normBlock(F.lastBody) && sameAssets(r.assets, F.lastAssets)) {
     // 문서는 그대로 — 앱 코드나 시각만 바뀌었다. 새 셸을 받아들이고 계속 쓴다.
@@ -226,7 +237,8 @@ async function diskChanged(handle, file) {
     F.shell = r.shell
     F.stamp = stampOf(file)
     if (plgFromDisk(r.plugins)) { toast(tt('파일의 플러그인이 바뀌었습니다'), 4000); return } // 다른 프로그램(코딩 에이전트 등)이 플러그인을 넣거나 뺐다(plugins-core.js)
-    if (codeChanged) toast(tt('파일의 앱 코드가 바뀌었습니다. 새로고침하면 새 코드가 적용됩니다.'), 5000)
+    // 클라우드 · WebDAV 주소의 파일은 지금 연 페이지가 아니다(다른 기기가 업데이트했다): 새로고침해도 이 앱은 바뀌지 않으니 알리지 않는다
+    if (codeChanged && !mirrorRemote(handle)) toast(tt('파일의 앱 코드가 바뀌었습니다. 새로고침하면 새 코드가 적용됩니다.'), 5000)
     return
   }
   const incoming = r.body ? parseDocText(r.body, r.assets) : null
@@ -327,7 +339,7 @@ function resolveConflict(which) {
   return diskTask(async () => {
     const handle = F.handle
     if (!handle) return
-    const file = await handle.getFile(), r = await readDocFile(file)
+    const file = await handle.getFile(), r = await readDocFile(file, { adopt: true })
     if (which === 'disk') {
       const incoming = r.body ? parseDocText(r.body, r.assets) : null
       if (!incoming) { toast(tt('파일의 문서를 읽을 수 없습니다')); return }

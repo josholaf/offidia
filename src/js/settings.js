@@ -21,6 +21,8 @@ function stPages(repaint, st) {
     { id: 'keys', icon: 'keyboard', name: tt('단축키'), sub: stKeysNote(), secs: stKeys() },
     { group: tt('이 문서') },
     { id: 'doc', icon: 'file-text', name: tt('일반', null, 'settings'), sub: tt('이 문서(HTML 파일)에 함께 저장되는 설정입니다.'), secs: stDoc(repaint) },
+    { id: 'crypt', icon: 'lock', name: tt('암호'), sub: tt('이 문서(HTML 파일)를 암호로 암호화해 저장합니다. 암호는 어디에도 저장되지 않고, 연 탭의 메모리에만 있습니다.'), secs: stCrypt(repaint) }, // doc-crypt.js
+    { id: 'p2p', icon: 'users', name: tt('기기 간 동기화'), sub: tt('서버 없이 기기끼리 바로 이어져(WebRTC) 이 문서의 편집 내용을 실시간으로 맞춥니다. 방은 이 브라우저에 기억되고 문서 파일에는 들어가지 않습니다.'), secs: stP2p(repaint) }, // sync-p2p.js
     { id: 'plugins', icon: 'puzzle', name: tt('플러그인'), sub: tt('이 문서(HTML 파일)에 담긴 플러그인입니다. 플러그인은 격리된 틀 안에서 실행되어 이 브라우저의 키 · 토큰과 offidia 화면에 닿지 못하고, 허용한 권한만큼만 문서를 읽고 씁니다.'),
       secs: stPlugins(repaint) }, // plugins-settings.js
     { group: 'offidia' },
@@ -89,6 +91,7 @@ function stPrefs(repaint) {
       { key: 'font-text', name: tt('본문 글꼴'), desc: tt('페이지 글의 글꼴입니다. 문서의 기본 글꼴이나 페이지 스타일(••• › 스타일)을 고른 페이지는 그쪽이 앞섭니다.'), kw: 'font text body', ctl: stFontIn('text', tt('본문 글꼴')) },
       { key: 'font-mono', name: tt('코드 글꼴'), desc: tt('코드 블록 · 인라인 코드 · 고정폭 페이지의 글꼴입니다.'), kw: 'font monospace code', ctl: stFontIn('mono', tt('코드 글꼴')) },
     ] },
+    { name: tt('구성원'), rows: [stMeRow(repaint)] }, // 나: 이 브라우저에서 지금 문서의 어느 구성원인지(people-me.js)
     { name: tt('다이어그램'), rows: [
       { key: 'mermaid', name: tt('Mermaid 온라인 렌더러'), kw: 'mermaid cdn',
         desc: tt('켜면 온라인일 때 cdn.jsdelivr.net에서 mermaid를 불러와 모든 문법을 그립니다. 다이어그램 내용은 밖으로 보내지 않습니다. 끄면 내장 렌더러(flowchart · sequence)만 씁니다.'),
@@ -208,7 +211,7 @@ function stDocFontRow(fam, off, repaint) {
     ctl: [name, stBtn(tt('빼기'), () => { removeDocFont(fam); repaint() }, { disabled: off })] }
 }
 function stAbout(repaint) {
-  const i = updAvailable(), last = UPD.info
+  const i = updAvailable(), last = updPlay() ? UPD.play : UPD.info // Play 에서 설치한 Android 앱은 Play 확인이 기준(app-update.js)
   const verDesc = i ? tt('새 버전 {version}이 있습니다.', { version: i.version })
     : last && last.at ? (last.none ? tt('아직 올라온 릴리즈가 없습니다.') : tt('최신 버전을 쓰고 있습니다.')) + ' ' + tt('마지막 확인 {time}', { time: new Date(last.at).toLocaleString(UI_DATE_LOCALE) })
       : tt('아직 확인하지 않았습니다.')
@@ -217,7 +220,8 @@ function stAbout(repaint) {
       { key: 'version', name: tt('버전 {version}', { version: APP_VERSION }), desc: verDesc, kw: 'version update',
         ctl: i ? stBtn(tt('업데이트…'), async () => { await openUpdateDialog(); repaint() }, { primary: true })
           : stBtn(tt('업데이트 확인'), async () => { await updManualCheck(); repaint() }) },
-      { key: 'auto', name: tt('시작할 때 새 버전 확인'), desc: tt('12시간에 한 번 GitHub에서 새 릴리즈를 확인합니다. 문서 내용은 보내지 않습니다.'), kw: 'update',
+      { key: 'auto', name: tt('시작할 때 새 버전 확인'), desc: updPlay() ? tt('Google Play와 GitHub에서 새 버전을 확인합니다. 문서 내용은 보내지 않습니다.')
+        : tt('12시간에 한 번 GitHub에서 새 릴리즈를 확인합니다. 문서 내용은 보내지 않습니다.'), kw: 'update',
         ctl: stSwitch(updAutoOn(), (on) => { lsSet(UPDATE_AUTO_KEY, on); updSchedule() }, { label: tt('시작할 때 새 버전 확인') }) },
       { key: 'releases', name: tt('릴리즈 노트'), desc: tt('버전마다 바뀐 점'), kw: 'release notes changelog', ctl: stLink(tt('GitHub에서 보기'), UPDATE_PAGE) },
     ] },

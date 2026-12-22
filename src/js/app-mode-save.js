@@ -9,11 +9,15 @@ function setMode(m) {
   // 파일에 연결된 편집만 기억한다: 다음에 열 때 권한이 살아 있으면 바로 편집 모드로 이어진다
   lsSet(modeKey(), m === 'edit' && (F.handle || window.offidiaMobile) ? 'edit' : null)
   renderAll()
+  if (m === 'edit') setTimeout(() => repeatTick(), 0) // 반복 템플릿: 보기 모드 동안 미룬 회차(db-template-repeat.js)
 }
 async function enterEdit() {
   if (S.mode === 'edit') return
-  if (window.offidiaMobile && !F.handle) { await window.offidiaMobile.enterEdit(); return }
-  if (F.handle) { setMode('edit'); return }
+  if (window.offidiaMobile && !F.handle) { await window.offidiaMobile.enterEdit(); if (S.mode === 'edit') p2pEditNote(); return }
+  if (F.handle) { setMode('edit'); p2pEditNote(); return }
+  // 기기 간 동기화 방에 들어가 있다: 방의 기기들과 함께 고치는 것이 이 편집이다. 저장 대상(파일 · 클라우드 · 서버)을 따로 묻지 않는다.
+  // 이 기기에도 저장하려면 상태 표시를 눌러 잇는다(sync-p2p.js)
+  if (P2P.code) { setMode('edit'); p2pEditNote(); return }
   if (cloudLink()) { // 클라우드에 이어 둔 파일
     if (cloudDraftPending()) { toast(tt('위의 임시본을 복구하거나 버리면 클라우드에 다시 연결합니다'), 5000); setMode('edit'); return }
     if (cloudResuming) { // 이미 잇는 중이다(띠에서 [연결]을 눌렀거나 자동 연결): 그것을 기다린다. 못 이어도 편집은 임시본으로 이어간다
@@ -47,7 +51,7 @@ async function exitEdit() {
   setMode('view')
   if (F.handle && dirty()) await flush()
   else if (window.offidiaMobile) await window.offidiaMobile.finishSave()
-  else if (!F.handle && dirty()) toast(tt('저장되지 않은 변경이 있습니다. Ctrl+S로 저장하세요.'), 4000)
+  else if (!F.handle && dirty() && !p2pReadyPeers().length) toast(tt('저장되지 않은 변경이 있습니다. Ctrl+S로 저장하세요.'), 4000) // 방의 기기와 이어져 있으면 고친 것은 그쪽으로 갔다
 }
 /**
  * 묻지 않고 이어 온 문서(S.carried: 기억해 둔 연결이 불러온 다른 곳의 문서)를 버리고 이 HTML 파일에 든 문서로 돌아간다.
@@ -169,17 +173,21 @@ const draftKey = () => 'offidia:draft:' + S.doc.docId
 let draftTimer = 0
 /** 임시본을 남긴다. 큰 문서(자산을 자산 블록에 담는 문서 — core-fileformat.js)는 자산을 빼고 글만: 이 브라우저의 저장소에 들어가지 않는다.
  *  그 임시본을 복구하면 자산은 파일에서 온다(저장하지 못한 새 그림 · 파일은 잃는다). 글도 저장소보다 크면 남지 않는다(lsSet이 조용히 실패) */
-function draftPut() { lsSet(draftKey(), { at: Date.now(), body: docText(S.doc, docAssetTotal(S.doc) > DOC_LIMIT.inline) }) }
+function draftPut() {
+  const body = docText(S.doc, docAssetTotal(S.doc) > DOC_LIMIT.inline)
+  if (encOn()) encDraftPut(draftKey(), body) // 잠근 문서의 임시본은 같은 키로 잠가 둔다(doc-crypt.js) — 평문은 남기지 않는다
+  else { encDraftCancel(); lsSet(draftKey(), { at: Date.now(), body }) }
+}
 function scheduleDraft() {
   clearTimeout(draftTimer)
   draftTimer = setTimeout(() => { if (draftWanted() && dirty()) draftPut() }, 800)
 }
-function clearDraft() { clearTimeout(draftTimer); lsSet(draftKey(), null) }
+function clearDraft() { clearTimeout(draftTimer); encDraftCancel(); lsSet(draftKey(), null) }
 /** 남은 임시본이 있으면 복구할지 묻는 띠를 띄운다. 띄웠으면 true */
 function checkDraft() {
-  const d = lsGet(draftKey(), null)
-  if (!d || typeof d.body !== 'string') return false
-  const doc = parseDocText(d.body)
+  const d = lsGet(draftKey(), null), body = d ? encDraftBody(d) : null
+  if (typeof body !== 'string') return false // 없다 · 이 탭이 풀 수 없게 잠긴 임시본(지우지 않고 둔다)
+  const doc = parseDocText(body)
   if (!doc || docText(doc, true) === docText(S.doc, true)) { clearDraft(); return false } // 자산의 키는 글에 있다: 자산을 빼고 견준다
   showBanner('draft', [h('span', null, svgIcon('save')),
     h('span', { class: 'grow' }, tt('저장되지 않은 변경이 이 브라우저에 남아 있습니다 ({time}).', { time: new Date(d.at).toLocaleString(UI_DATE_LOCALE) })),
