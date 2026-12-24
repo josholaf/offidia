@@ -73,6 +73,7 @@ async function adopt(handle, interactive, trusted = false, own = false) {
   const say = (title, body) => interactive && modal({ title, body, actions: [{ label: tt('확인'), value: true, primary: true }] })
   if (block === null) { await say(tt('offidia 문서가 아닙니다'), tt('{name}에는 문서 블록(#{id})이 없습니다. 지금 열려 있는 이 HTML 파일을 선택하세요.', { name: handle.name, id: DOC_BLOCK_ID })); return false }
   const disk = block ? parseDocText(block, r.assets) : null
+  if (r.needPass) { await say(tt('잠긴 문서'), tt('{name}은(는) 암호로 잠겨 있어 연결하지 않았습니다. 다시 연결하면서 암호를 넣으세요.', { name: handle.name })); return false }
   if (block && !disk) { await say(tt('문서를 읽을 수 없습니다'), tt('{name}의 문서 JSON이 손상되어 있어 연결하지 않았습니다. 파일을 고친 뒤 다시 시도하세요.', { name: handle.name })); return false }
   // how: 무엇을 했는지(알림 글) — same 내용이 같음 · empty 빈 파일에 씀 · mine 화면의 변경을 씀 · sync 파일을 따라감 · load/overwrite 사용자가 고름
   let action = disk ? 'keep' : 'overwrite', how = disk ? 'same' : 'empty'
@@ -402,6 +403,7 @@ function disconnect(forget) {
   clearTimeout(F.timer)
   const old = F.handle
   if (old && F.own && F.lastBody != null) ownBody = F.lastBody // 이 페이지 자신의 파일: 끊은 뒤 다시 이을 때 알아보게
+  if (old) DRAFT.noBase = !F.own // 임시본을 이 파일의 내용과 견줄 수 있는가(browser-draft.js)
   Object.assign(F, { handle: null, shell: null, stamp: null, seen: null, lastBody: null, lastAssets: null, lastPlugins: null, size: 0, conflict: null, error: null, firstPending: 0, own: false })
   mirrorStop() // 클라우드와 함께 이 HTML 파일에 쓰던 것도 멈춘다(켜 둔 것은 이어 둔 파일에 남는다 — cloud-mirror.js)
   hideBanner()

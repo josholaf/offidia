@@ -68,6 +68,8 @@ function stPrefs(repaint) {
     { name: tt('모양', null, 'settings'), rows: [
       { key: 'theme', name: tt('테마'), desc: tt('이 브라우저에서 쓸 색 테마입니다. Ctrl+Shift+L로 라이트와 다크를 오갑니다.'), kw: 'theme dark light',
         ctl: stSelect(getTheme(), [['system', THEME_LABEL.system, 'monitor'], ['light', THEME_LABEL.light, 'sun'], ['dark', THEME_LABEL.dark, 'moon']], (v) => setTheme(v), { label: tt('테마') }) },
+      { key: 'status-bar', name: tt('상태 표시 위치'), desc: tt('저장 상태와 플러그인이 보이는 상태를 둘 곳입니다. 화면 아래에 두면 지금 페이지의 단어 수도 함께 보입니다.'), kw: 'status bar top bottom word count',
+        ctl: stSelect(statusBarBottom() ? 'bottom' : 'top', [['top', tt('상단 바')], ['bottom', tt('화면 아래')]], (v) => setStatusBar(v), { label: tt('상태 표시 위치') }) },
     ] },
     { name: tt('언어와 시간'), rows: [
       { key: 'lang', name: tt('언어') + (UI_LANG === 'en' ? '' : ' · Language'), desc: tt('화면에 쓰는 언어입니다. 바꾸면 저장을 마친 뒤 창을 다시 엽니다.'), kw: 'language',
@@ -92,12 +94,17 @@ function stPrefs(repaint) {
       { key: 'font-mono', name: tt('코드 글꼴'), desc: tt('코드 블록 · 인라인 코드 · 고정폭 페이지의 글꼴입니다.'), kw: 'font monospace code', ctl: stFontIn('mono', tt('코드 글꼴')) },
     ] },
     { name: tt('구성원'), rows: [stMeRow(repaint)] }, // 나: 이 브라우저에서 지금 문서의 어느 구성원인지(people-me.js)
+    !window.offidiaMobile && { name: tt('저장', null, 'settings'), rows: [ // Android 앱은 저장을 앱이 맡아 임시본을 묻지 않는다
+      { key: 'draft-auto', name: tt('변경 자동 복구'), kw: 'automatically restore unsaved changes draft recovery indexeddb',
+        desc: tt('파일에 저장되지 않고 이 브라우저에 남은 변경을, 문서를 열 때 묻지 않고 복구합니다. 그 사이 파일이 바뀌었거나 클라우드에 이어 둔 문서이거나 더 오래된 변경이 따로 남아 있으면 그때는 묻습니다.'),
+        ctl: stSwitch(draftAutoOn(), (on) => lsSet(DRAFT_AUTO_KEY, on ? true : null), { label: tt('변경 자동 복구') }) },
+    ] },
     { name: tt('다이어그램'), rows: [
       { key: 'mermaid', name: tt('Mermaid 온라인 렌더러'), kw: 'mermaid cdn',
         desc: tt('켜면 온라인일 때 cdn.jsdelivr.net에서 mermaid를 불러와 모든 문법을 그립니다. 다이어그램 내용은 밖으로 보내지 않습니다. 끄면 내장 렌더러(flowchart · sequence)만 씁니다.'),
         ctl: stSwitch(mmdCdnOn(), (on) => { lsSet(MMD_CDN_KEY, on ? true : null); renderAll() }, { label: tt('Mermaid 온라인 렌더러') }) },
     ] },
-  ]
+  ].filter(Boolean)
 }
 /** AI: 쓸 프로바이더를 고르고, 프로바이더마다 키 · 모델을 바로 넣는다. 칸은 창이 떠 있는 동안 그대로 두어(다시 그려도) 넣던 값 · 확인 결과가 남는다.
  *  고치면 곧바로 저장한다(aiSettingsPanel) */

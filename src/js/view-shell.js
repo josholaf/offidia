@@ -6,8 +6,10 @@ const PH = { p: tt("'/'를 입력해 명령어 사용"), h1: tt('제목 1'), h2:
   todo: tt('할 일'), toggle: tt('토글'), quote: tt('인용'), callout: tt('내용을 입력하세요') }
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v) } catch { return d } }
 const lsSet = (k, v) => {
-  try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)) } catch { /* 용량 초과 등 */ }
+  let ok = true
+  try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)) } catch { ok = false /* 용량 초과 등 */ }
   window.offidiaMobile?.rememberSetting(k, v)
+  return ok
 }
 
 function buildShell() {
@@ -51,14 +53,17 @@ function buildShell() {
       h('button', { class: 'tb-btn side-toggle', title: shortcutLabel(tt('사이드바 (Ctrl+\\)')), onclick: toggleSidebar }, svgIcon('panel-left')),
       ui.crumbs,
       (ui.updBadge = h('button', { class: 'upd-badge', type: 'button', hidden: true, onclick: () => openUpdateDialog() })), // 새 버전 알림(app-update.js)
-      ui.status,
+      (ui.plgStatus = h('span', { class: 'plg-status', hidden: true })), // 플러그인 상태 항목(plugins-ui.js)
+      ui.status, // 설정에 따라 두 가지를 하단 표시줄로 옮긴다(status-bar.js)
       (ui.shareBtn = h('button', { class: 'share-btn', type: 'button', 'aria-haspopup': 'dialog', onclick: (e) => openShare(e.currentTarget) })), // 공유(share.js)
       (ui.plgBar = h('span', { class: 'plg-bar', hidden: true })), // 플러그인 명령 단추(plugins-ui.js)
       ui.favBtn,
       h('button', { class: 'tb-btn', title: tt('더 보기'), onclick: (e) => openMoreMenu(e.currentTarget) }, svgIcon('ellipsis')),
       ui.discardBtn,
-      ui.modeBtn),
+      ui.modeBtn,
+      (ui.rsBtn = h('button', { class: 'tb-btn rs-toggle', type: 'button', title: shortcutLabel(tt('오른쪽 사이드바 (Ctrl+Alt+B)')), 'aria-label': tt('오른쪽 사이드바'), 'aria-expanded': 'false', onclick: () => rsToggle() }, svgIcon('panel-right')))),
     ui.banner, ui.scroller)
+  statusBarPlace()
   shareBtnPaint()
   applyViewerZoom()
   $('#app').append(ui.sidebar, ui.main)
@@ -67,6 +72,7 @@ function buildShell() {
   sideNarrowInit()
   sideRzInit()
   sidePeekInit()
+  rsInit()
 
   ui.wsName.addEventListener('input', () => { beginRun('ws'); S.doc.title = ui.wsName.textContent.replace(/\n/g, ' '); noteInput('ws'); updateDocTitle() })
   ui.wsName.addEventListener('keydown', (e) => {
@@ -276,6 +282,8 @@ function renderAll() {
   moAfterRender() // 움직임: 페이지 들어오기, 사이드바 표시 이동, 단추 이름
   aiChatSync() // AI 채팅: 오른쪽 아래 단추, 열린 창의 맥락 칩
   if (LAY) layRender() // 레이아웃 편집기가 열려 있으면(실행 취소 · 속성을 바꾼 뒤) 그 화면도
+  rsSync() // 오른쪽 사이드바(right-side.js)
+  statusBarPaint()
   plgAfterRender() // 플러그인에 page · mode 사건(plugins-ui.js)
 }
 

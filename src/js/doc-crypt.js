@@ -20,7 +20,7 @@ const ENC_TITLE = 'offidia'
 const ENC = { key: null, kid: '', salt: null, iter: ENC_ITER, check: null }
 const ENC_KEYS = new Map() // kid → CryptoKey: 이 탭에서 한 번 푼 파일은 다시 묻지 않는다
 const ENC_ASSETS = new Map() // 자산 키 → { v, kid, b(암호문 Blob) }
-const ENC_DRAFTS = new Map() // docId → 잠금을 풀 때 함께 푼 임시본 글(checkDraft)
+const ENC_DRAFTS = new Map() // 임시본의 자리 → 잠금을 풀 때 함께 푼 임시본 글(checkDraft)
 let encBootPlain = null // 잠금을 푼 문서 블록의 평문: 이 페이지 자신의 파일인지 견줄 때(sync-connect.js의 isOwnBlock)
 const encOn = () => !!ENC.key
 const encAvailable = () => !!(window.crypto && crypto.subtle)
@@ -99,10 +99,11 @@ function encEnvelope(body) {
 }
 /** 문서 JSON 글 → 봉투 글 */
 async function encSealDoc(body, docId, enc = ENC) {
+  const { key, salt, iter } = enc // 기다리는 동안 암호가 바뀌어도(encUse가 ENC를 고친다) 키와 소금이 어긋나지 않게 먼저 잡아 둔다
   let u8 = encUtf8(body), zip = ''
   if (ENC_ZIP) { u8 = await encGzip(u8, true); zip = 'gzip' }
-  const { iv, ct } = await encSeal(enc.key, u8, 'offidia-doc:' + docId)
-  return JSON.stringify({ format: ENC_FORMAT, version: 1, docId, cipher: 'AES-256-GCM', kdf: 'PBKDF2-SHA256', iter: enc.iter, salt: encB64(enc.salt), iv: encB64(iv), ...(zip ? { zip } : {}), data: encB64(ct) })
+  const { iv, ct } = await encSeal(key, u8, 'offidia-doc:' + docId)
+  return JSON.stringify({ format: ENC_FORMAT, version: 1, docId, cipher: 'AES-256-GCM', kdf: 'PBKDF2-SHA256', iter, salt: encB64(salt), iv: encB64(iv), ...(zip ? { zip } : {}), data: encB64(ct) })
 }
 /** 봉투 → 문서 JSON 글. 키가 맞지 않으면 던진다 */
 async function encOpenDoc(env, key) {
@@ -149,7 +150,7 @@ async function encOutData(o) {
     parts.push('\n' + ASSET_TAG + ' data-key="e' + (++i) + '">', await encAssetBlob(k, o.assets[k], o.enc), SCRIPT_CLOSE)
     used.add(k)
   }
-  if (o.enc === ENC) for (const k of [...ENC_ASSETS.keys()]) if (!used.has(k)) ENC_ASSETS.delete(k)
+  if (o.enc.kid === ENC.kid) for (const k of [...ENC_ASSETS.keys()]) if (!used.has(k)) ENC_ASSETS.delete(k)
   parts.push(o.plugins + o.post)
   return o.keys.length ? new Blob(parts, { type: 'text/html' }) : parts.join('')
 }
@@ -157,6 +158,7 @@ async function encOutData(o) {
  * readDocFile이 읽은 것(r)의 문서 블록이 봉투면 푼다 → { ...r, body: 문서 JSON 글, assets: 자산 키 → 데이터 URL, enc: 봉투 }.
  * 이 탭에서 처음 보는 키면 암호를 묻는다(o.ask === false면 묻지 않는다). 풀지 못하면(취소 · 깨진 봉투) body는 봉투 그대로이고 locked가 붙는다:
  * 봉투는 문서로 읽히지 않으므로(parseDocText → null) 부르는 쪽이 "읽을 수 없는 문서"로 다룬다 — 덮어쓰지 않는다.
+ * needPass: 파일은 멀쩡한데 암호를 넣지 않았다(취소 · 이 브라우저에서 못 묻는다). 키가 있는데도 풀리지 않은 깨진 봉투와 달리 "암호를 넣으세요"로 알린다.
  * o.adopt: 이 문서의 저장 대상(이 파일 · 이은 파일 · 클라우드)에서 읽었다 — 풀었으면 그 키로 저장한다(잠긴 채 계속)
  */
 async function encOpenRead(r, o = {}) {
@@ -165,7 +167,7 @@ async function encOpenRead(r, o = {}) {
   const kid = encKid(env.salt, env.iter)
   let key = ENC_KEYS.get(kid)
   if (!key && o.ask !== false) key = await encAsk(env, o.name)
-  if (!key) return { ...r, locked: env }
+  if (!key) return { ...r, locked: env, needPass: true }
   try {
     const body = await encOpenDoc(env, key), assets = {}
     for (const v of Object.values(r.assets || {})) { const a = await encOpenAsset(v, key); if (a) assets[a.k] = a.v }
@@ -266,8 +268,10 @@ function encBootGate(opened) {
       for (const k of Object.keys(BOOT_ASSETS)) delete BOOT_ASSETS[k] // 암호문은 더 쓰지 않는다
       await encUse(key, salt, env.iter)
       encBootPlain = text
-      const d = lsGet('offidia:draft:' + doc.docId, null) // 임시본(app-mode-save.js)도 같은 키로 잠겨 있다
-      if (d && typeof d.enc === 'string') { const de = encEnvelope(d.enc); if (de && encKid(de.salt, de.iter) === ENC.kid) { try { ENC_DRAFTS.set(doc.docId, await encOpenDoc(de, key)) } catch { /* 다른 키: 못 쓴다 */ } } }
+      for (const d of draftList(doc.docId)) { // 임시본(browser-draft.js)도 같은 키로 잠겨 있다. IndexedDB의 것은 물을 때 푼다
+        const de = typeof d.v.enc === 'string' ? encEnvelope(d.v.enc) : null
+        if (de && encKid(de.salt, de.iter) === ENC.kid) { try { ENC_DRAFTS.set(d.key, await encOpenDoc(de, key)) } catch { /* 다른 키: 못 쓴다 */ } }
+      }
       pass.value = ''
       screen.remove()
       opened(doc)
@@ -288,16 +292,9 @@ function encBootGate(opened) {
   return true
 }
 
-// ---- 임시본(app-mode-save.js) ----
-let encDraftSeq = 0
-/** 잠긴 문서의 임시본: 봉투로 남긴다(비동기 — 늦게 끝난 앞의 것이 뒤의 것을 덮지 않게 차례를 센다) */
-function encDraftPut(key, body) {
-  const seq = ++encDraftSeq, enc = { ...ENC }
-  void encSealDoc(body, S.doc.docId, enc).then((env) => { if (seq === encDraftSeq && enc.kid === ENC.kid) lsSet(key, { at: Date.now(), enc: env }) }, (err) => console.warn('[offidia] 임시본 암호화 실패', err))
-}
-/** 임시본 → 문서 JSON 글. 잠긴 임시본은 잠금을 풀 때 함께 푼 것(없으면 null — 지우지 않고 둔다) */
-const encDraftBody = (d) => (typeof d.body === 'string' ? d.body : typeof d.enc === 'string' ? ENC_DRAFTS.get(S.doc.docId) ?? null : null)
-const encDraftCancel = () => { encDraftSeq++ }
+// ---- 임시본(browser-draft.js) ----
+/** 임시본 { key, v } → 문서 JSON 글. 잠긴 임시본은 잠금을 풀 때 함께 푼 것(없으면 null — 지우지 않고 둔다) */
+const encDraftBody = ({ key, v }) => (typeof v.body === 'string' ? v.body : typeof v.enc === 'string' ? ENC_DRAFTS.get(key) ?? null : null)
 
 // ---- 설정 › 암호 ----
 /** 암호를 정한다(켜기) · 바꾼다. 지금 암호가 있으면 먼저 확인한다 */
@@ -310,7 +307,9 @@ async function encSetFlow(after) {
     note: tt('암호를 잊으면 문서를 되살릴 방법이 없습니다. 암호는 어디에도 저장되지 않습니다.') })
   if (!pass) return
   const salt = crypto.getRandomValues(new Uint8Array(16))
+  const drafts = await draftReadOthers()
   await encUse(await encDerive(pass, salt, ENC_ITER), salt, ENC_ITER)
+  void draftRewrite(drafts)
   encChanged(had ? tt('암호를 바꿨습니다. 다음 저장부터 새 암호로 암호화합니다.') : tt('암호로 잠갔습니다. 다음 저장부터 암호화합니다.'))
   if (after) after()
 }
@@ -319,13 +318,15 @@ async function encOffFlow(after) {
   const ok = await encPassDialog({ title: tt('암호 풀기'), desc: tt('이 문서를 암호화하지 않고 저장합니다. 지금 암호를 넣으세요.'), ok: tt('풀기'),
     check: async (p) => ((await encCheckPass(p)) ? null : tt('암호가 맞지 않습니다')) })
   if (!ok) return
+  const drafts = await draftReadOthers()
   encDrop()
+  void draftRewrite(drafts)
   encChanged(tt('암호를 풀었습니다. 다음 저장부터 암호화하지 않습니다.'))
   if (after) after()
 }
 /** 암호화가 바뀌었다: 내용은 그대로지만 파일을 다시 써야 한다(저장 안 된 변경으로 표시 → 이어진 곳에 저장) */
 function encChanged(msg) {
-  encDraftCancel()
+  draftCancel()
   touched(null)
   renderStatus()
   toast(msg + (F.handle || MIRROR.handle ? '' : ' ' + tt('파일에 연결되어 있지 않으니 Ctrl+S로 저장하세요.')), 6000)
@@ -339,8 +340,7 @@ async function encLockNow() {
     const go = await modal({ title: tt('지금 잠그기'), body: tt('저장하지 않은 변경이 있습니다. 잠그면 이 변경은 이 브라우저의 (암호화된) 임시본으로만 남습니다.'),
       actions: [{ label: tt('취소'), value: false }, { label: tt('잠그기'), value: true, primary: true }] })
     if (!go) return
-    clearTimeout(draftTimer); draftPut()
-    await new Promise((r) => setTimeout(r, 300)) // 임시본 암호화를 마칠 틈
+    await draftPut() // 임시본 암호화까지 마친다
   }
   S.savedRev = S.rev // 다시 열 때 "저장하지 않은 변경" 경고를 띄우지 않게
   encDrop(); ENC_KEYS.clear()

@@ -38,7 +38,9 @@ function boot(mobile, opened = null) {
   popInit() // 펼친 팝업의 여는 단추를 다시 누르면 닫기만
   selInit() // 고르기 칸을 앱 메뉴로 펼치기
   dtInit() // 날짜·시간 칸을 앱 달력·시간 목록으로 펼치기
-  S.pageId = (mobile ? pageById(mobile.page)?.id : pageFromHash()) || S.doc.home
+  const hashPage = mobile ? null : pageFromHash()
+  if (!mobile && !hashPage && location.hash.startsWith('#p/')) DRAFT.page = decodeURIComponent(location.hash.slice(3)) // 임시본에만 있는 페이지(browser-draft.js)
+  S.pageId = (mobile ? pageById(mobile.page)?.id : hashPage) || S.doc.home
   expandAncestors(S.pageId)
   setHash(S.pageId, true)
   plgSync() // 허용한 플러그인을 격리된 틀로 띄운다(plugins-runtime.js)
@@ -56,11 +58,12 @@ function boot(mobile, opened = null) {
       tt('이 파일의 문서 블록(#{id})을 읽을 수 없어 시작 문서를 보여 줍니다. 텍스트 편집기로 JSON을 확인하세요. 이 상태에서는 파일에 연결해도 덮어쓰지 않습니다.', { id: DOC_BLOCK_ID }))])
     return
   }
-  const drafted = checkDraft()
-  void resumeConnection(lsGet(modeKey(), null) === 'edit', drafted)
+  const drafted = checkDraft(), wantEdit = lsGet(modeKey(), null) === 'edit'
+  if (drafted instanceof Promise) void drafted.then((d) => resumeConnection(wantEdit, d)) // 큰 임시본은 IndexedDB에서 읽는다
+  else void resumeConnection(wantEdit, drafted)
   updInit() // 새 버전 확인과 배지(문서를 읽지 못한 상태에서는 하지 않는다: 업데이트가 시작 문서를 써 넣으면 안 된다)
   plgNoticeUntrusted() // 이 브라우저가 아직 허용하지 않은 플러그인이 든 파일이면 알린다(plugins-core.js)
   void plgOpenFromLink() // 주소의 ?plugin=<주소>(plugins-core.js)
-  void p2pBoot(p2pCode) // 기기 간 동기화: 기억한 방에 다시 잇기 · #p2p=코드 링크(sync-p2p.js)
+  void p2pBoot(p2pCode, drafted) // 기기 간 동기화: 기억한 방에 다시 잇기 · #p2p=코드 링크(sync-p2p.js)
 }
 

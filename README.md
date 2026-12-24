@@ -129,6 +129,11 @@ search and sorting, and brings hidden sections back. **Tasks** gathers the to-do
 check them off, edit them or add new ones in one place. Database views unfold under their database in the page tree.
 With the sidebar folded, move the mouse to the left edge to peek at it, which also works while you drag a block or page.
 
+The **right sidebar** (the button at the end of the top bar, or Ctrl+Alt+B) keeps the page's table of contents, its
+backlinks and the tree of all tags beside the page. Rename, merge or remove a tag everywhere from its ⋯ menu. Plugin
+panels open there too. In **Settings › Preferences › Status position** you can move the save status to a bar at the
+bottom of the window, which also counts words.
+
 ![Tagging Weekly Sync team/meetings, clicking the tag to search it and widening the search to #team, which also finds Launch Plan, then checking off a to-do in Tasks and seeing it under Completed](docs/media/tags.gif)
 
 ### Make it yours
@@ -229,7 +234,7 @@ If both sides changed, it asks which version to keep.
 ### Extend it with plugins
 
 A plugin can add commands with shortcuts and toolbar buttons, slash items, custom blocks and whole page types,
-database views, sidebar panels, formula functions, tools for the AI chat, settings and styles. Install one from
+database views, right sidebar panels, status bar items, formula functions, tools for the AI chat, settings and styles. Install one from
 Settings › **Plugins**: **Browse…** a plugin list, or **Install…** from a file or an address (a GitHub repository
 address works as it is). A link that ends in `?plugin=<address>` offers to install that plugin.
 
@@ -285,7 +290,13 @@ The plugin API is in [docs/plugins.md](docs/plugins.md); example plugins are in
 
 Firefox and Safari do not have the File System Access API, so they cannot write back into the file.
 Edit as usual and press **Ctrl+S** to download an updated copy; until then, unsaved changes are kept in the browser.
+Changes that are not in the file yet, images included, stay in the browser as a draft, and offidia offers to restore them the next time you open the file.
+To skip that question, turn on **Settings** › **Preferences** › **Automatically restore changes**. offidia still asks when the file
+has changed in the meantime, when it is linked to a cloud file, or when older drafts are left over.
+A draft is a safety net, not a save: clearing the browser's site data or using a private window removes it.
 If you open the file from a WebDAV server instead, any browser saves straight back to the server (see **WebDAV server saving** above).
+
+Brave ships with that API turned off. Enable `brave://flags/#file-system-access-api` and restart Brave to save into the file as in Chrome.
 
 To keep separate notebooks, copy the file, or choose **New document…** in the document menu for a blank one.
 Each file carries its own document.
@@ -341,6 +352,7 @@ Press **Ctrl+Shift+/** in the app for the full list, or see Settings › **Keybo
 | Back / forward | Ctrl+[ / Ctrl+] |
 | Go to the parent page | Ctrl+Shift+U |
 | Show or hide the sidebar | Ctrl+\ |
+| Show or hide the right sidebar | Ctrl+Alt+B |
 | Light / dark theme | Ctrl+Shift+L |
 | Save now | Ctrl+S |
 | Settings | Ctrl+, |

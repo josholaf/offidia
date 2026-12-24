@@ -66,6 +66,7 @@ ui-gutter.js
 select-blocks.js
 drag-blocks.js
 drag-sidebar.js
+tree-select.js
 ui-block-menu.js
 comments.js
 ui-block-command.js
@@ -146,6 +147,7 @@ sync-progress.js
 sync-connect.js
 sync-dav.js
 app-mode-save.js
+browser-draft.js
 cloud-core.js
 cloud-dropbox.js
 cloud-gdrive.js
@@ -167,6 +169,8 @@ plugins-runtime.js
 plugins-api.js
 plugins-ui.js
 plugins-settings.js
+status-bar.js
+right-side.js
 zip.js
 export.js
 import-run.js
