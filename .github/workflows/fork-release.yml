@@ -1,0 +1,55 @@
+name: Fork release
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/fork-release.yml', 'FORK_VERSION']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Read the version
+        id: ver
+        run: echo "version=$(tr -d '[:space:]' < FORK_VERSION)" >> "$GITHUB_OUTPUT"
+      - name: Build the editor (offidia.html)
+        run: node tools/build.mjs
+      - name: Build the editor and sync Capacitor
+        working-directory: mobile
+        run: npm ci && npm run sync:android
+      - name: Assemble debug APK
+        working-directory: mobile/android
+        run: chmod +x gradlew && ./gradlew :app:assembleDebug --no-daemon
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VER: ${{ steps.ver.outputs.version }}
+        run: |
+          cp mobile/android/app/build/outputs/apk/debug/app-debug.apk offidia-android-debug.apk
+          gh release view "$VER" >/dev/null 2>&1 && gh release delete "$VER" --yes --cleanup-tag || true
+          cat > notes.md <<'EOF'
+          Fork build of Offidia with community features on top of upstream:
+
+          - Floating table of contents: a small outline button on the right edge of the page expands into the page headings, with the section being read highlighted while scrolling.
+          - Table formatting shortcuts: with cells, a row or a column selected, Ctrl+B / I / U apply bold, italic and underline, Ctrl+Shift+S strikethrough; pressing again removes the format when every selected cell has it. One undo step for the whole range.
+          - Searchable table menus: right-clicking a table cell or opening a row / column handle menu shows a "Search" box that filters the actions by name.
+          - Android debug APK and CI builds: the APK is built automatically on every push that touches the app.
+
+          The editor file is `offidia.html`; the Android app is `offidia-android-debug.apk` (debug build, unsigned release signing is not set up yet).
+          EOF
+          gh release create "$VER" offidia.html offidia-android-debug.apk --title "Offidia fork $VER" --notes-file notes.md --target "$GITHUB_SHA"
